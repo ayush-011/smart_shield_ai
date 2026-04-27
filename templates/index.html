@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SmartShield AI - Advanced Spam, Scam, Phishing & Link Safety Detection powered by Machine Learning">
+    <title>SmartShield AI — Spam, Phishing & Link Detector</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="bg-noise"></div>
+    <div class="bg-mesh"></div>
+    <div class="bg-orbs" id="bg-orbs"></div>
+    <div class="bg-grid-overlay"></div>
+
+    <div class="app-shell">
+        <!-- ─── Top Nav ─── -->
+        <nav class="topbar">
+            <div class="topbar-left">
+                <div class="logo-mark">
+                    <div class="logo-hex">
+                        <svg viewBox="0 0 44 44" fill="none"><path d="M22 2L40 13V31L22 42L4 31V13L22 2Z" stroke="url(#lg1)" stroke-width="1.5" fill="none"/><path d="M22 8L34 15V29L22 36L10 29V15L22 8Z" fill="url(#lg1)" opacity="0.12"/><path d="M22 14L17 19L22 28L27 19L22 14Z" fill="url(#lg1)"/><defs><linearGradient id="lg1" x1="0" y1="0" x2="44" y2="44"><stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs></svg>
+                    </div>
+                    <div class="logo-label">
+                        <span class="logo-name">SmartShield<span class="logo-ai">AI</span></span>
+                        <span class="logo-sub">Threat Intelligence Engine</span>
+                    </div>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="status-pill"><span class="status-dot"></span><span>Model Active</span></div>
+                <div class="nav-chip">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span id="scan-count">0</span> scans
+                </div>
+            </div>
+        </nav>
+
+        <!-- ─── Main Content ─── -->
+        <main class="main-grid">
+            <!-- LEFT PANEL: Input with Tabs -->
+            <section class="panel panel-input" id="panel-input">
+                <div class="panel-glow"></div>
+                <div class="panel-inner">
+                    <!-- Tab Switcher -->
+                    <div class="tab-bar" id="tab-bar">
+                        <button class="tab-btn active" data-tab="message" onclick="switchTab('message')">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            Message Scanner
+                        </button>
+                        <button class="tab-btn" data-tab="link" onclick="switchTab('link')">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                            Link Checker
+                        </button>
+                        <div class="tab-indicator" id="tab-indicator"></div>
+                    </div>
+
+                    <!-- Tab: Message Scanner -->
+                    <div class="tab-content active" id="tab-message">
+                        <p class="panel-desc">Paste any suspicious message for instant AI-powered threat analysis</p>
+                        <div class="input-group">
+                            <label class="sr-only" for="message-input">Message to analyze</label>
+                            <div class="textarea-shell">
+                                <textarea id="message-input" placeholder="Paste an email, SMS, or message here..." maxlength="5000"></textarea>
+                                <div class="textarea-footer">
+                                    <span class="hint-tag">⌨ Ctrl+Enter to scan</span>
+                                    <span class="char-pill"><span id="char-counter">0</span>/5000</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="error-banner" class="error-bar" role="alert" style="display:none;"></div>
+                        <div class="action-row">
+                            <button id="analyze-btn" class="btn-analyze" onclick="analyzeMessage()">
+                                <span class="btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+                                <span class="btn-label">Analyze Threat</span>
+                                <span class="btn-shimmer"></span>
+                            </button>
+                            <button class="btn-ghost" onclick="clearAll()">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            </button>
+                        </div>
+                        <div class="quick-test">
+                            <span class="quick-label">Quick test</span>
+                            <div class="chip-row">
+                                <button class="chip chip-danger" onclick="loadExample('spam1')">🚨 Prize Scam</button>
+                                <button class="chip chip-danger" onclick="loadExample('spam2')">🎣 Phishing</button>
+                                <button class="chip chip-danger" onclick="loadExample('spam3')">💰 Money Scam</button>
+                                <button class="chip chip-safe" onclick="loadExample('ham1')">✅ Normal</button>
+                                <button class="chip chip-safe" onclick="loadExample('ham2')">✅ Work Email</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Link Checker -->
+                    <div class="tab-content" id="tab-link">
+                        <p class="panel-desc">Enter any URL to check if it's safe, suspicious, or a known phishing pattern</p>
+                        <div class="input-group">
+                            <label class="sr-only" for="link-input">URL to check</label>
+                            <div class="url-input-shell">
+                                <div class="url-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                                </div>
+                                <input type="url" id="link-input" placeholder="https://example.com/suspicious-page" maxlength="2000">
+                            </div>
+                        </div>
+                        <div id="link-error-banner" class="error-bar" role="alert" style="display:none;"></div>
+                        <div class="action-row">
+                            <button id="link-btn" class="btn-analyze btn-link-check" onclick="checkLink()">
+                                <span class="btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+                                <span class="btn-label">Check Link Safety</span>
+                                <span class="btn-shimmer"></span>
+                            </button>
+                            <button class="btn-ghost" onclick="clearLink()">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            </button>
+                        </div>
+                        <div class="quick-test">
+                            <span class="quick-label">Test links</span>
+                            <div class="chip-row">
+                                <button class="chip chip-danger" onclick="loadLinkExample('phish1')">🎣 Fake Amazon</button>
+                                <button class="chip chip-danger" onclick="loadLinkExample('phish2')">🔓 IP Address</button>
+                                <button class="chip chip-danger" onclick="loadLinkExample('phish3')">📎 Shortened</button>
+                                <button class="chip chip-safe" onclick="loadLinkExample('safe1')">✅ Google</button>
+                                <button class="chip chip-safe" onclick="loadLinkExample('safe2')">✅ GitHub</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: Results -->
+            <section class="panel panel-results" id="panel-results">
+                <div class="panel-glow"></div>
+                <div class="panel-inner">
+                    <!-- Empty state -->
+                    <div class="results-empty" id="results-empty">
+                        <div class="empty-visual">
+                            <div class="radar-ring r1"></div>
+                            <div class="radar-ring r2"></div>
+                            <div class="radar-ring r3"></div>
+                            <div class="radar-icon">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            </div>
+                        </div>
+                        <h3>Awaiting Scan</h3>
+                        <p>Paste a message or URL and hit <strong>Analyze</strong> to begin</p>
+                    </div>
+
+                    <!-- Loading state -->
+                    <div class="results-loading" id="results-loading" style="display:none;">
+                        <div class="scan-anim">
+                            <div class="scan-ring sr1"></div>
+                            <div class="scan-ring sr2"></div>
+                            <div class="scan-ring sr3"></div>
+                            <div class="scan-core"></div>
+                        </div>
+                        <p class="scan-text" id="scan-text">Scanning for threats...</p>
+                        <div class="scan-steps">
+                            <span class="sstep active" id="step-1">Tokenizing</span>
+                            <span class="sstep-dot">·</span>
+                            <span class="sstep" id="step-2">Classifying</span>
+                            <span class="sstep-dot">·</span>
+                            <span class="sstep" id="step-3">Verdict</span>
+                        </div>
+                    </div>
+
+                    <!-- Message Results -->
+                    <div class="results-data" id="results-data" style="display:none;">
+                        <div class="verdict-strip" id="verdict-strip">
+                            <div class="verdict-emoji" id="verdict-emoji">✅</div>
+                            <div class="verdict-body">
+                                <h3 id="verdict-title">Safe</h3>
+                                <p id="verdict-sub">No threats detected</p>
+                            </div>
+                            <div class="verdict-tag" id="verdict-tag">SAFE</div>
+                        </div>
+                        <div class="metrics-row">
+                            <div class="metric-box">
+                                <span class="metric-label">Confidence</span>
+                                <div class="gauge-wrap">
+                                    <svg viewBox="0 0 120 70" class="gauge-svg">
+                                        <path d="M 10 65 A 50 50 0 0 1 110 65" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8" stroke-linecap="round"/>
+                                        <path d="M 10 65 A 50 50 0 0 1 110 65" fill="none" stroke="url(#gauge-grad)" stroke-width="8" stroke-linecap="round" id="gauge-arc" stroke-dasharray="0 157"/>
+                                        <defs><linearGradient id="gauge-grad" x1="0%" y1="0%" x2="100%"><stop offset="0%" stop-color="#22c55e"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#ef4444"/></linearGradient></defs>
+                                    </svg>
+                                    <span class="gauge-val" id="gauge-val">0%</span>
+                                </div>
+                            </div>
+                            <div class="metric-box">
+                                <span class="metric-label">Risk Level</span>
+                                <div class="risk-stack">
+                                    <span class="risk-emoji" id="risk-emoji">🟢</span>
+                                    <span class="risk-name" id="risk-name">Safe</span>
+                                    <div class="risk-bars">
+                                        <i class="rbar" id="rbar-1"></i><i class="rbar" id="rbar-2"></i>
+                                        <i class="rbar" id="rbar-3"></i><i class="rbar" id="rbar-4"></i><i class="rbar" id="rbar-5"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="indicators-card">
+                            <div class="ind-head">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <span>Key Indicators</span>
+                            </div>
+                            <div class="ind-grid" id="ind-grid"></div>
+                        </div>
+                        <div class="norm-card">
+                            <div class="norm-head">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                                <span>Normalized View</span>
+                            </div>
+                            <pre class="norm-text" id="norm-text"></pre>
+                        </div>
+                        <button class="btn-rescan" onclick="scrollToInput()">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                            Scan Another
+                        </button>
+                    </div>
+
+                    <!-- Link Results -->
+                    <div class="results-data link-results" id="link-results" style="display:none;">
+                        <!-- Link verdict -->
+                        <div class="verdict-strip" id="link-verdict-strip">
+                            <div class="verdict-emoji" id="link-verdict-emoji">🔗</div>
+                            <div class="verdict-body">
+                                <h3 id="link-verdict-title">Checking...</h3>
+                                <p id="link-verdict-sub"></p>
+                            </div>
+                            <div class="verdict-tag" id="link-verdict-tag">—</div>
+                        </div>
+
+                        <!-- Domain info card -->
+                        <div class="domain-card" id="domain-card">
+                            <div class="ind-head">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                                <span>Domain Info</span>
+                            </div>
+                            <div class="domain-grid" id="domain-grid"></div>
+                        </div>
+
+                        <!-- Risk score bar -->
+                        <div class="link-score-card">
+                            <div class="ind-head">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                <span>Threat Score</span>
+                            </div>
+                            <div class="score-bar-wrap">
+                                <div class="score-bar-track">
+                                    <div class="score-bar-fill" id="link-score-bar"></div>
+                                </div>
+                                <span class="score-bar-val" id="link-score-val">0/100</span>
+                            </div>
+                        </div>
+
+                        <!-- Findings list -->
+                        <div class="findings-card">
+                            <div class="ind-head">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <span>Findings</span>
+                            </div>
+                            <div class="findings-list" id="findings-list"></div>
+                        </div>
+
+                        <button class="btn-rescan" onclick="scrollToInput()">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                            Check Another Link
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="bottombar">
+            <span>SmartShield AI · ML-powered threat intelligence</span>
+            <span class="bottombar-sep">·</span>
+            <span>TF-IDF + Naive Bayes + Heuristic Engine + Link Analysis</span>
+        </footer>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
